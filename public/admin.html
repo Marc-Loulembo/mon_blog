@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marc.L - Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'gaming-primary': '#00ff88',
+                        'gaming-secondary': '#ff0088',
+                        'poetic-purple': '#9333ea',
+                        'dark-bg': '#0a0a0a',
+                        'dark-card': '#1a1a1a',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-bg text-gray-100 font-sans antialiased">
+    
+    <!-- Header Admin - Compact -->
+    <header class="sticky top-0 w-full bg-dark-card/95 backdrop-blur-md border-b border-gray-800/50 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-14">
+                <div class="flex items-center gap-3">
+                    <h1 class="text-lg sm:text-xl font-bold bg-gradient-to-r from-gaming-primary to-poetic-purple bg-clip-text text-transparent">
+                        Marc.L
+                    </h1>
+                    <span class="hidden sm:inline-block px-2 py-0.5 bg-red-600/20 text-red-400 text-xs font-medium rounded">
+                        Admin
+                    </span>
+                </div>
+                
+                <nav class="flex items-center gap-2">
+                    <a href="/" class="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800/50 transition text-sm">
+                        <span class="hidden sm:inline">Site</span>
+                        <span class="sm:hidden">🏠</span>
+                    </a>
+                    <button id="logoutBtn" class="p-2 text-red-400 hover:text-red-300 rounded-lg hover:bg-red-900/20 transition text-sm">
+                        <span class="hidden sm:inline">Déconnexion</span>
+                        <span class="sm:hidden">⏻</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Actions rapides - Grid compact -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+            <button id="addSectionBtn" class="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-gaming-primary to-poetic-purple text-black font-semibold rounded-lg hover:opacity-90 transition text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span class="hidden sm:inline">Section</span>
+            </button>
+            
+            <button id="managePokemonBtn" class="flex items-center justify-center gap-2 px-4 py-3 bg-blue-600/20 text-blue-400 border border-blue-600/30 rounded-lg hover:bg-blue-600/30 transition text-sm">
+                <span>🎮</span>
+                <span class="hidden sm:inline">Pokémon</span>
+            </button>
+            
+            <a href="/writings.html" class="flex items-center justify-center gap-2 px-4 py-3 bg-purple-600/20 text-purple-400 border border-purple-600/30 rounded-lg hover:bg-purple-600/30 transition text-sm">
+                <span>✍️</span>
+                <span class="hidden sm:inline">Écrits</span>
+            </a>
+        </div>
+
+        <!-- Sections du site -->
+        <div>
+            <h2 class="text-xl font-bold mb-3">Sections</h2>
+            <p class="text-sm text-gray-500 mb-4">Glissez pour réorganiser</p>
+            
+            <div id="sectionsListAdmin" class="space-y-3">
+                <!-- Les sections seront chargées ici -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Ajouter Section -->
+    <div id="addSectionModal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 overflow-y-auto">
+        <div class="min-h-screen px-4 py-12 flex items-center justify-center">
+            <div class="bg-dark-card rounded-xl border border-gray-800 w-full max-w-md">
+                <div class="flex items-center justify-between p-5 border-b border-gray-800">
+                    <h3 class="text-lg font-bold">Nouvelle Section</h3>
+                    <button id="cancelSectionBtn" class="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <form id="addSectionForm" class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Titre</label>
+                        <input 
+                            type="text" 
+                            id="sectionTitle" 
+                            required
+                            class="w-full px-3 py-2.5 bg-gray-900 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-gaming-primary/50 transition text-sm"
+                            placeholder="Ex: À propos de moi"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Type</label>
+                        <select 
+                            id="sectionType" 
+                            required
+                            class="w-full px-3 py-2.5 bg-gray-900 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-gaming-primary/50 transition text-sm"
+                        >
+                            <option value="text">Texte</option>
+                            <option value="image">Image</option>
+                            <option value="quote">Citation</option>
+                            <option value="poem">Poème</option>
+                            <option value="carousel">Carrousel</option>
+                            <option value="writings">Écrits</option>
+                        </select>
+                    </div>
+
+                    <div class="flex gap-3 pt-4">
+                        <button type="submit" class="flex-1 px-4 py-2.5 bg-gradient-to-r from-gaming-primary to-poetic-purple text-black font-semibold rounded-lg hover:opacity-90 transition text-sm">
+                            Créer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pokémon -->
+    <div id="pokemonModal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 overflow-y-auto">
+        <div class="min-h-screen px-4 py-12 flex items-center justify-center">
+            <div class="bg-dark-card rounded-xl border border-gray-800 w-full max-w-lg">
+                <div class="flex items-center justify-between p-5 border-b border-gray-800">
+                    <h3 class="text-lg font-bold">Gérer les Pokémon</h3>
+                    <button id="cancelPokemonBtn" class="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">
+                            IDs des Pokémon <span class="text-xs text-gray-500">(séparés par des virgules)</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="pokemonIds" 
+                            placeholder="1, 4, 7, 25, 94..."
+                            class="w-full px-3 py-2.5 bg-gray-900 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-gaming-primary/50 transition text-sm"
+                        >
+                    </div>
+
+                    <button id="randomPokemonBtn" class="w-full px-4 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-lg hover:opacity-90 transition text-sm">
+                        🎲 Générer 10 Aléatoires
+                    </button>
+
+                    <div class="flex gap-3 pt-4 border-t border-gray-800">
+                        <button id="savePokemonBtn" class="flex-1 px-4 py-2.5 bg-gradient-to-r from-gaming-primary to-poetic-purple text-black font-semibold rounded-lg hover:opacity-90 transition text-sm">
+                            Sauvegarder
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Éditer Section -->
+    <div id="editSectionModal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 overflow-y-auto">
+        <div class="min-h-screen px-4 py-12 flex items-start justify-center">
+            <div class="bg-dark-card rounded-xl border border-gray-800 w-full max-w-3xl my-8">
+                <div class="flex items-center justify-between p-5 border-b border-gray-800">
+                    <h3 class="text-lg font-bold">Éditer la Section</h3>
+                    <button id="cancelEditBtn" class="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div id="editSectionContent" class="p-5">
+                    <!-- Le contenu sera généré dynamiquement -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/admin.js"></script>
+    <script src="/js/drag-drop.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marc.L - Gestion des Écrits</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'gaming-primary': '#00ff88',
+                        'gaming-secondary': '#ff0088',
+                        'poetic-purple': '#9333ea',
+                        'dark-bg': '#0a0a0a',
+                        'dark-card': '#1a1a1a',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-bg text-gray-100 font-sans antialiased">
+    
+    <!-- Header Admin - Compact et moderne -->
+    <header class="sticky top-0 w-full bg-dark-card/95 backdrop-blur-md border-b border-gray-800/50 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-gaming-primary to-poetic-purple bg-clip-text text-transparent">
+                        Marc.L
+                    </h1>
+                    <span class="hidden sm:inline-block px-2 py-1 bg-purple-600/20 text-purple-400 text-xs font-medium rounded">
+                        Écrits
+                    </span>
+                </div>
+                
+                <!-- Navigation - Responsive -->
+                <nav class="flex items-center gap-2 sm:gap-3">
+                    <a href="/admin.html" class="p-2 sm:px-3 sm:py-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800/50 transition text-sm">
+                        <span class="hidden sm:inline">← Admin</span>
+                        <span class="sm:hidden">←</span>
+                    </a>
+                    <a href="/" class="p-2 sm:px-3 sm:py-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800/50 transition text-sm">
+                        <span class="hidden sm:inline">Site</span>
+                        <span class="sm:hidden">🏠</span>
+                    </a>
+                    <button id="logoutBtn" class="p-2 sm:px-3 sm:py-2 text-red-400 hover:text-red-300 rounded-lg hover:bg-red-900/20 transition text-sm">
+                        <span class="hidden sm:inline">Déconnexion</span>
+                        <span class="sm:hidden">⏻</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- Header avec action -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold mb-1">Mes Écrits</h2>
+                <p class="text-sm text-gray-400">Gérez vos articles, poèmes et réflexions</p>
+            </div>
+            <button id="addWritingBtn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-gaming-primary to-poetic-purple text-black font-semibold rounded-lg hover:opacity-90 transition text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                Nouvel Écrit
+            </button>
+        </div>
+
+        <!-- Liste des écrits - Grid moderne -->
+        <div id="writingsList" class="grid gap-4 sm:gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            <!-- Les écrits seront chargés ici -->
+        </div>
+
+    </main>
+
+    <!-- Modal Ajouter/Éditer Écrit - Fullscreen sur mobile -->
+    <div id="writingModal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 overflow-y-auto">
+        <div class="min-h-screen px-4 py-6 sm:py-12 flex items-start sm:items-center justify-center">
+            <div class="bg-dark-card rounded-xl sm:rounded-2xl border border-gray-800 w-full max-w-3xl shadow-2xl">
+                <!-- Header Modal -->
+                <div class="flex items-center justify-between p-4 sm:p-6 border-b border-gray-800">
+                    <h3 class="text-xl sm:text-2xl font-bold" id="modalTitle">Nouvel Écrit</h3>
+                    <button id="cancelWritingBtn" class="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Form -->
+                <form id="writingForm" class="p-4 sm:p-6 space-y-5">
+                    <input type="hidden" id="writingId">
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Titre</label>
+                        <input 
+                            type="text" 
+                            id="writingTitle" 
+                            required
+                            class="w-full px-3 py-2.5 sm:px-4 sm:py-3 bg-gray-900 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-gaming-primary/50 focus:border-gaming-primary transition text-sm sm:text-base"
+                            placeholder="Le titre de votre écrit"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Contenu</label>
+                        <textarea 
+                            id="writingContent" 
+                            rows="10"
+                            required
+                            class="w-full px-3 py-2.5 sm:px-4 sm:py-3 bg-gray-900 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-gaming-primary/50 focus:border-gaming-primary transition resize-none font-mono text-sm"
+                            placeholder="Écrivez votre texte ici..."
+                        ></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">
+                            Tags <span class="text-xs text-gray-500">(séparés par des virgules)</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="writingTags" 
+                            class="w-full px-3 py-2.5 sm:px-4 sm:py-3 bg-gray-900 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-gaming-primary/50 focus:border-gaming-primary transition text-sm sm:text-base"
+                            placeholder="gaming, poésie, code..."
+                        >
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <input 
+                            type="checkbox" 
+                            id="writingPublished" 
+                            checked
+                            class="w-4 h-4 rounded bg-gray-800 border-gray-600 text-gaming-primary focus:ring-gaming-primary"
+                        >
+                        <label for="writingPublished" class="text-sm text-gray-300">Publier cet écrit</label>
+                    </div>
+
+                    <div class="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-gray-800">
+                        <button type="button" id="cancelWritingBtn2" class="flex-1 px-4 py-2.5 bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700 transition text-sm font-medium">
+                            Annuler
+                        </button>
+                        <button type="submit" class="flex-1 px-4 py-2.5 bg-gradient-to-r from-gaming-primary to-poetic-purple text-black font-semibold rounded-lg hover:opacity-90 transition text-sm">
+                            Sauvegarder
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/writings.js"></script>
+</body>
+</html>
